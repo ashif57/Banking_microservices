@@ -1,0 +1,46 @@
+# KEDA ScaledObject — scales account-service based on Redis queue length
+# Prerequisite: KEDA operator must be installed in the cluster
+#   kubectl apply --server-side -f https://github.com/kedacore/keda/releases/download/v2.14.0/keda-2.14.0.yaml
+#
+# This object REPLACES the HPA above when KEDA is active.
+# KEDA creates and manages its own HPA under the hood.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: account-service-scaledobject
+  namespace: banking
+spec:
+  scaleTargetRef:
+    name: account-service
+  pollingInterval:  15    # check every 15 seconds
+  cooldownPeriod:   120   # wait 2 min after last scale event before scaling down
+  minReplicaCount:  2
+  maxReplicaCount:  10
+  triggers:
+    # Scale on Redis list length (e.g. a request queue or job queue)
+    - type: redis
+      metadata:
+        address: redis-0.redis-headless.banking.svc.cluster.local:6379
+        listName: account-service:queue
+        listLength: "10"   # target: 1 pod per 10 items in queue
+        databaseIndex: "0"
+      authenticationRef:
+        name: redis-trigger-auth
+
+    # Also scale on CPU (combined with Redis metric for hybrid scaling)
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "70"
+---
+# TriggerAuthentication — references the Redis password secret
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: redis-trigger-auth
+  namespace: banking
+spec:
+  secretTargetRef:
+    - parameter: password
+      name:      banking-secrets
+      key:       REDIS_PASSWORD

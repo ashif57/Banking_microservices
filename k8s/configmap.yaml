@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: banking-config
+  namespace: banking
+data:
+  # Account Service
+  NODE_ENV:          "production"
+  PORT_ACCOUNT:      "3001"
+  CORS_ORIGIN:       "http://banking-frontend"
+  JWT_EXPIRES_IN:    "7d"
+  DB_SSL:            "true"          # set to true when using AWS RDS
+
+  # Transaction Service
+  PORT_TRANSACTION:  "8000"
+  DB_ECHO:           "false"
+  JWT_ALGORITHM:     "HS256"
+  ACCOUNT_SERVICE_URL: "http://account-service:3001"
+
+  # Redis
+  REDIS_HOST:        "redis-0.redis-headless.banking.svc.cluster.local"
+  REDIS_PORT:        "6379"
+  REDIS_URL:         "redis://redis-0.redis-headless.banking.svc.cluster.local:6379/0"

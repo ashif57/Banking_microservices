@@ -1,0 +1,33 @@
+# Headless service — gives stable DNS: redis-0.redis-headless.banking.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: banking
+  labels:
+    app: redis
+spec:
+  clusterIP: None    # headless
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+      name: redis
+---
+# ClusterIP service — used by other services when they don't need sticky connections
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: banking
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+      name: redis
+  type: ClusterIP

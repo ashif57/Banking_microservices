@@ -1,0 +1,39 @@
+# KEDA ScaledObject for transaction-service
+# Scales on Redis list length (transaction job queue) + CPU
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: transaction-service-scaledobject
+  namespace: banking
+spec:
+  scaleTargetRef:
+    name: transaction-service
+  pollingInterval:  10
+  cooldownPeriod:   180
+  minReplicaCount:  2
+  maxReplicaCount:  12
+  triggers:
+    # Primary: scale on the transaction processing queue depth
+    - type: redis
+      metadata:
+        address: redis-0.redis-headless.banking.svc.cluster.local:6379
+        listName: transaction-service:queue
+        listLength: "5"    # 1 pod per 5 queued transactions
+        databaseIndex: "0"
+      authenticationRef:
+        name: redis-trigger-auth
+
+    # Secondary: scale on pending transaction counter stored in Redis
+    - type: redis
+      metadata:
+        address: redis-0.redis-headless.banking.svc.cluster.local:6379
+        listName: transaction-service:pending
+        listLength: "20"
+        databaseIndex: "0"
+      authenticationRef:
+        name: redis-trigger-auth
+
+    - type: cpu
+      metricType: Utilization
+      metadata:
+        value: "70"
