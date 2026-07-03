@@ -1,0 +1,81 @@
+# ── Image registry ────────────────────────────────────────────────────────────
+# CI pipeline updates these tags automatically on every merge to main.
+# ArgoCD watches this file and syncs when tags change.
+registry: <AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com
+
+images:
+  accountService:
+    repository: banking/account-service
+    tag: "latest"           # replaced by CI: git sha e.g. "abc1234"
+    pullPolicy: IfNotPresent
+  transactionService:
+    repository: banking/transaction-service
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  frontend:
+    repository: banking/frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+# ── Namespace ──────────────────────────────────────────────────────────────────
+namespace: banking
+
+# ── Account Service ────────────────────────────────────────────────────────────
+accountService:
+  replicaCount: 2
+  port: 3001
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"
+  env:
+    nodeEnv: "production"
+    jwtExpiresIn: "7d"
+    dbSsl: "true"
+    corsOrigin: "http://banking-frontend"
+    redisHost: "redis-0.redis-headless.banking.svc.cluster.local"
+    redisPort: "6379"
+
+# ── Transaction Service ────────────────────────────────────────────────────────
+transactionService:
+  replicaCount: 2
+  port: 8000
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"
+  env:
+    dbEcho: "false"
+    jwtAlgorithm: "HS256"
+    accountServiceUrl: "http://account-service:3001"
+    redisUrl: "redis://redis-0.redis-headless.banking.svc.cluster.local:6379/0"
+
+# ── Frontend ───────────────────────────────────────────────────────────────────
+frontend:
+  replicaCount: 2
+  port: 80
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "200m"
+
+# ── Redis ──────────────────────────────────────────────────────────────────────
+redis:
+  storageClass: "gp2"   # gp2 for EKS, standard for local
+  storage: "2Gi"
+
+# ── Ingress ────────────────────────────────────────────────────────────────────
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "nexbank.example.com"   # replace with your domain
+  tlsSecret: "nexbank-tls"

@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-service
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: transaction-service
+    {{- include "banking.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.transactionService.replicaCount }}
+  selector:
+    matchLabels:
+      app: transaction-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: transaction-service
+    spec:
+      initContainers:
+        - name: migrate
+          image: {{ include "banking.image" (dict "registry" .Values.registry "repository" .Values.images.transactionService.repository "tag" .Values.images.transactionService.tag) }}
+          imagePullPolicy: {{ .Values.images.transactionService.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_TRANSACTION
+      containers:
+        - name: transaction-service
+          image: {{ include "banking.image" (dict "registry" .Values.registry "repository" .Values.images.transactionService.repository "tag" .Values.images.transactionService.tag) }}
+          imagePullPolicy: {{ .Values.images.transactionService.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.transactionService.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.transactionService.port | quote }}
+            - name: DB_ECHO
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: DB_ECHO
+            - name: JWT_ALGORITHM
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: JWT_ALGORITHM
+            - name: ACCOUNT_SERVICE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: ACCOUNT_SERVICE_URL
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: REDIS_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: JWT_SECRET
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_TRANSACTION
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: REDIS_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.transactionService.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.transactionService.port }}
+            initialDelaySeconds: 25
+            periodSeconds: 15
+            failureThreshold: 3
+          resources: {{- toYaml .Values.transactionService.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transaction-service
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: transaction-service
+  ports:
+    - port: {{ .Values.transactionService.port }}
+      targetPort: {{ .Values.transactionService.port }}
+  type: ClusterIP

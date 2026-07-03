@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: account-service
+    {{- include "banking.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.accountService.replicaCount }}
+  selector:
+    matchLabels:
+      app: account-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: account-service
+    spec:
+      initContainers:
+        - name: migrate
+          image: {{ include "banking.image" (dict "registry" .Values.registry "repository" .Values.images.accountService.repository "tag" .Values.images.accountService.tag) }}
+          imagePullPolicy: {{ .Values.images.accountService.pullPolicy }}
+          command: ["node", "src/db/migrate.js"]
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: NODE_ENV
+            - name: DB_SSL
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: DB_SSL
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_ACCOUNT
+      containers:
+        - name: account-service
+          image: {{ include "banking.image" (dict "registry" .Values.registry "repository" .Values.images.accountService.repository "tag" .Values.images.accountService.tag) }}
+          imagePullPolicy: {{ .Values.images.accountService.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.accountService.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.accountService.port | quote }}
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: NODE_ENV
+            - name: JWT_EXPIRES_IN
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: JWT_EXPIRES_IN
+            - name: DB_SSL
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: DB_SSL
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: REDIS_PORT
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: JWT_SECRET
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_ACCOUNT
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: REDIS_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.accountService.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.accountService.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 3
+          resources: {{- toYaml .Values.accountService.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: account-service
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: account-service
+  ports:
+    - port: {{ .Values.accountService.port }}
+      targetPort: {{ .Values.accountService.port }}
+  type: ClusterIP
