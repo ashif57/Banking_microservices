@@ -9,6 +9,8 @@ export default function DashboardPage() {
   const [accounts, setAccounts]         = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading]           = useState(true);
+  const [loadTestStatus, setLoadTestStatus] = useState(null);
+  const [loadTestLoading, setLoadTestLoading] = useState(false);
 
   useEffect(() => {
     Promise.all([api.get('/accounts'), api.get('/transactions?limit=5')])
@@ -19,7 +21,40 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const totalBalance = accounts.reduce((sum, a) => sum + a.balance, 0);
+  const handlePushJobs = async (count) => {
+    setLoadTestLoading(true);
+    try {
+      const res = await api.post('/admin/load-test', { count });
+      setLoadTestStatus(res.data);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to push jobs');
+    } finally {
+      setLoadTestLoading(false);
+    }
+  };
+
+  const handleClearJobs = async () => {
+    setLoadTestLoading(true);
+    try {
+      const res = await api.delete('/admin/load-test');
+      setLoadTestStatus({ message: res.data.message, queues: {} });
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to clear queues');
+    } finally {
+      setLoadTestLoading(false);
+    }
+  };
+
+  const handleRefreshStatus = async () => {
+    try {
+      const res = await api.get('/admin/load-test');
+      setLoadTestStatus(res.data);
+    } catch (err) {
+      console.error('Failed to fetch queue status:', err);
+    }
+  };
+
+  const totalBalance = accounts.reduce((sum, a) => sum + parseFloat(a.balance), 0);
 
   if (loading) return <div className="loading">Loading dashboard…</div>;
 
@@ -53,12 +88,12 @@ export default function DashboardPage() {
             <p className="empty">No accounts yet. <Link to="/accounts">Open one</Link></p>
           ) : (
             accounts.map((acc) => (
-              <div key={acc._id} className="account-row">
+              <div key={acc.id} className="account-row">
                 <div>
                   <div className="acc-type">{acc.accountType}</div>
                   <div className="acc-number">{acc.accountNumber}</div>
                 </div>
-                <div className="acc-balance">${acc.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                <div className="acc-balance">${parseFloat(acc.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
               </div>
             ))
           )}
@@ -77,12 +112,57 @@ export default function DashboardPage() {
                 <div className={`tx-type-badge ${tx.type}`}>{tx.type}</div>
                 <div className="tx-desc">{tx.description || '—'}</div>
                 <div className={`tx-amount ${tx.type === 'deposit' ? 'credit' : 'debit'}`}>
-                  {tx.type === 'deposit' ? '+' : '-'}${tx.amount.toFixed(2)}
+                  {tx.type === 'deposit' ? '+' : '-'}${parseFloat(tx.amount).toFixed(2)}
                 </div>
               </div>
             ))
           )}
         </section>
+      </div>
+
+      {/* ── KEDA Load Test Panel ─────────────────────────── */}
+      <div className="card keda-panel">
+        <div className="section-header">
+          <h2>⚡ KEDA Autoscale Simulator</h2>
+          <button className="btn-ghost" onClick={handleRefreshStatus} disabled={loadTestLoading}>
+            ↻ Refresh
+          </button>
+        </div>
+        <p className="keda-desc">
+          Push jobs onto the Redis queues that KEDA watches. When a queue exceeds the threshold,
+          KEDA scales the service up within ~15 seconds.
+        </p>
+
+        <div className="keda-thresholds">
+          <span>account-service:queue — scales at <strong>10 jobs/pod</strong></span>
+          <span>transaction-service:queue — scales at <strong>5 jobs/pod</strong></span>
+          <span>transaction-service:pending — scales at <strong>20 jobs/pod</strong></span>
+        </div>
+
+        <div className="keda-actions">
+          <button className="btn-primary" onClick={() => handlePushJobs(10)}  disabled={loadTestLoading}>Push 10 jobs</button>
+          <button className="btn-primary" onClick={() => handlePushJobs(50)}  disabled={loadTestLoading}>Push 50 jobs</button>
+          <button className="btn-primary" onClick={() => handlePushJobs(100)} disabled={loadTestLoading}>Push 100 jobs</button>
+          <button className="btn-danger"  onClick={handleClearJobs}           disabled={loadTestLoading}>🗑 Clear Queues</button>
+        </div>
+
+        {loadTestLoading && <p className="keda-status muted">Working…</p>}
+
+        {loadTestStatus && !loadTestLoading && (
+          <div className="keda-result">
+            <p className="keda-msg">{loadTestStatus.message}</p>
+            {loadTestStatus.queues && Object.keys(loadTestStatus.queues).length > 0 && (
+              <div className="queue-depths">
+                {Object.entries(loadTestStatus.queues).map(([name, len]) => (
+                  <div key={name} className="queue-row">
+                    <span className="queue-name">{name}</span>
+                    <span className={`queue-len ${len > 0 ? 'active' : ''}`}>{len} jobs</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

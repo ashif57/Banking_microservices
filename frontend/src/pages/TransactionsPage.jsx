@@ -64,8 +64,8 @@ export default function TransactionsPage() {
                 <select value={form.account_id} onChange={(e) => setForm({ ...form, account_id: e.target.value })} required>
                   <option value="">Select account</option>
                   {accounts.map((acc) => (
-                    <option key={acc._id} value={acc._id}>
-                      {acc.accountType} – {acc.accountNumber} (${acc.balance.toFixed(2)})
+                    <option key={acc.id} value={acc.id}>
+                      {acc.accountType} – {acc.accountNumber} (${parseFloat(acc.balance).toFixed(2)})
                     </option>
                   ))}
                 </select>
@@ -116,9 +116,9 @@ export default function TransactionsPage() {
                   <td><span className={`tx-type-badge ${tx.type}`}>{tx.type}</span></td>
                   <td>{tx.description || '—'}</td>
                   <td className={tx.type === 'deposit' ? 'credit' : 'debit'}>
-                    {tx.type === 'deposit' ? '+' : '-'}${tx.amount.toFixed(2)}
+                    {tx.type === 'deposit' ? '+' : '-'}${parseFloat(tx.amount).toFixed(2)}
                   </td>
-                  <td>${tx.balance_after.toFixed(2)}</td>
+                  <td>${parseFloat(tx.balance_after).toFixed(2)}</td>
                   <td><span className="status-dot completed">{tx.status}</span></td>
                   <td>{new Date(tx.created_at).toLocaleDateString()}</td>
                 </tr>

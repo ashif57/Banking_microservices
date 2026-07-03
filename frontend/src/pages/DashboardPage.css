@@ -67,3 +67,126 @@
 
 .loading { padding: 2rem; color: var(--muted); }
 .empty   { color: var(--muted); font-size: 0.9rem; padding: 1rem 0; }
+
+/* ── KEDA Panel ─────────────────────────────────── */
+.keda-panel {
+  margin-top: 1.5rem;
+}
+
+.keda-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.keda-thresholds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+}
+
+.keda-thresholds span {
+  background: var(--bg);
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.keda-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: opacity 0.2s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.keda-status {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.keda-result {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.keda-msg {
+  font-weight: 600;
+  color: var(--success);
+  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.queue-depths {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.queue-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  background: white;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.queue-name {
+  font-family: monospace;
+  color: var(--muted);
+}
+
+.queue-len {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.queue-len.active {
+  color: var(--primary);
+}

@@ -8,6 +8,7 @@ const sequelize   = require('./db/sequelize');
 const redis       = require('./db/redis');
 const authRoutes  = require('./routes/auth.routes');
 const accountRoutes = require('./routes/account.routes');
+const loadtestRoutes = require('./routes/loadtest.routes');
 const { errorHandler } = require('./middleware/errorHandler');
 
 // Register models (associations must be loaded before sync)
@@ -44,6 +45,7 @@ app.get('/health', async (req, res) => {
 // ── Routes ────────────────────────────────────────────────
 app.use('/api/auth',     authRoutes);
 app.use('/api/accounts', accountRoutes);
+app.use('/api/admin/load-test', loadtestRoutes);
 
 app.use(errorHandler);
 
@@ -53,11 +55,10 @@ const start = async () => {
     await sequelize.authenticate();
     console.log('PostgreSQL connected');
 
-    // Auto-sync tables in development; in production run migrations explicitly
-    if (process.env.NODE_ENV !== 'production') {
-      await sequelize.sync({ alter: true });
-      console.log('Database synced');
-    }
+    // sync({ alter: true }) in dev, sync() (create-only) in production
+    // Tables are also created by the init container / migrate.js in production
+    await sequelize.sync({ alter: process.env.NODE_ENV !== 'production' });
+    console.log('Database synced');
 
     app.listen(PORT, () => console.log(`Account Service running on port ${PORT}`));
   } catch (err) {

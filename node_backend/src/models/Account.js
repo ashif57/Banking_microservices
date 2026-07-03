@@ -19,6 +19,7 @@ const Account = sequelize.define(
       type: DataTypes.STRING(30),
       allowNull: false,
       unique: true,
+      defaultValue: () => 'ACC' + Date.now() + Math.floor(1000 + Math.random() * 9000),
     },
     accountType: {
       type: DataTypes.ENUM('savings', 'checking', 'loan'),
@@ -45,8 +46,10 @@ const Account = sequelize.define(
     hooks: {
       beforeCreate: (account) => {
         // Generate unique account number: ACC + timestamp + 4-digit random
-        account.accountNumber =
-          'ACC' + Date.now() + Math.floor(1000 + Math.random() * 9000);
+        if (!account.accountNumber) {
+          account.accountNumber =
+            'ACC' + Date.now() + Math.floor(1000 + Math.random() * 9000);
+        }
       },
     },
   }

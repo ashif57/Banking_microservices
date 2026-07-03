@@ -35,6 +35,17 @@ spec:
                   matchLabels:
                     app: transaction-service
                 topologyKey: kubernetes.io/hostname
+      initContainers:
+        - name: migrate
+          image: banking/transaction-service:latest   # same image as main container
+          imagePullPolicy: IfNotPresent
+          command: ["alembic", "upgrade", "head"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_TRANSACTION
       containers:
         - name: transaction-service
           image: banking/transaction-service:latest   # replace with your registry image

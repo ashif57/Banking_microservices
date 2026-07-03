@@ -35,6 +35,27 @@ spec:
                   matchLabels:
                     app: account-service
                 topologyKey: kubernetes.io/hostname
+      initContainers:
+        - name: migrate
+          image: banking/account-service:latest   # same image as main container
+          imagePullPolicy: IfNotPresent
+          command: ["node", "src/db/migrate.js"]
+          env:
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: NODE_ENV
+            - name: DB_SSL
+              valueFrom:
+                configMapKeyRef:
+                  name: banking-config
+                  key: DB_SSL
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: banking-secrets
+                  key: DATABASE_URL_ACCOUNT
       containers:
         - name: account-service
           image: banking/account-service:latest   # replace with your registry image

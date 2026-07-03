@@ -86,7 +86,7 @@ export default function AccountsPage() {
       ) : (
         <div className="accounts-grid">
           {accounts.map((acc) => (
-            <div key={acc._id} className={`account-card card ${acc.accountType}`}>
+            <div key={acc.id} className={`account-card card ${acc.accountType}`}>
               <div className="card-header">
                 <span className="acc-type-label">{acc.accountType}</span>
                 <span className={`status-badge ${acc.isActive ? 'active' : 'inactive'}`}>
@@ -94,7 +94,7 @@ export default function AccountsPage() {
                 </span>
               </div>
               <div className="acc-balance-large">
-                ${acc.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                ${parseFloat(acc.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </div>
               <div className="acc-number-display">{acc.accountNumber}</div>
               <div className="acc-currency">{acc.currency}</div>

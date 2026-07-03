@@ -14,6 +14,10 @@ export default defineConfig({
         target: 'http://localhost:3001',
         changeOrigin: true,
       },
+      '/api/admin': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
       '/api/transactions': {
         target: 'http://localhost:8000',
         changeOrigin: true,
