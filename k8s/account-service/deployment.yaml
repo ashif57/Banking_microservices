@@ -37,7 +37,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       initContainers:
         - name: migrate
-          image: banking/account-service:latest   # same image as main container
+          image: ashif579/bank_nodebackend:latest   # same image as main container
           imagePullPolicy: IfNotPresent
           command: ["node", "src/db/migrate.js"]
           env:
@@ -58,7 +58,7 @@ spec:
                   key: DATABASE_URL_ACCOUNT
       containers:
         - name: account-service
-          image: banking/account-service:latest   # replace with your registry image
+          image: ashif579/bank_nodebackend:latest   # replace with your registry image
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3001
