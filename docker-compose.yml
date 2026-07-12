@@ -102,7 +102,7 @@ services:
       REDIS_PASSWORD: ""
       JWT_SECRET:   nexbank_jwt_secret_change_me_in_prod_2024
       JWT_ALGORITHM: HS256
-      ACCOUNT_SERVICE_URL: http://localhost:3001
+      ACCOUNT_SERVICE_URL: http://account-service:3001
       CORS_ORIGINS: '["https://d3d6i43dns0dtb.cloudfront.net/"]'
     ports:
       - "8000:8000"
