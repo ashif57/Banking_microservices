@@ -94,7 +94,7 @@ jobs:
             --environment-name ${{ env.EB_ENV_NAME }} \
             --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
             --region ${{ env.AWS_REGION }}
-      #new triiger 2
+      #new triiger 2 final
       # # ── Wait for deployment to complete ───────────────────
       # - name: Wait for environment to be ready
       #   run: |
