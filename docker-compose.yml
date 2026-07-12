@@ -25,27 +25,27 @@ services:
   #     retries: 5
 
   # ─── Redis (Stateful — used as StatefulSet in k8s) ────────
-  # redis:
-  #   image: redis:7.2-alpine
-  #   container_name: banking-redis
-  #   restart: unless-stopped
-  #   command: >
-  #     redis-server
-  #     --appendonly yes
-  #     --appendfsync everysec
-  #     --maxmemory 256mb
-  #     --maxmemory-policy allkeys-lru
-  #   volumes:
-  #     - redis-data:/data
-  #   networks:
-  #     - banking-net
-  #   ports:
-  #     - "6379:6379"
-  #   healthcheck:
-  #     test: ["CMD", "redis-cli", "ping"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
+  redis:
+    image: redis:7.2-alpine
+    container_name: banking-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    networks:
+      - banking-net
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   nginx:
       image: nginx:1.27-alpine
       container_name: banking-nginx
@@ -129,9 +129,9 @@ services:
   #     - account-service
   #     - transaction-service
 
-# volumes:
+volumes:
 #   postgres-data:
-#   redis-data:
+  redis-data:
 
 networks:
   banking-net:
