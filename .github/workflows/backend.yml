@@ -45,6 +45,11 @@ jobs:
             cp -r .ebextensions /tmp/eb-staging/
           fi
 
+          # Copy .platform if present (nginx config for EB)
+          if [ -d ".platform" ]; then
+            cp -r .platform /tmp/eb-staging/
+          fi
+
           # Copy node_backend excluding node_modules and .env
           rsync -av --exclude='node_modules' --exclude='.env' \
             node_backend/ /tmp/eb-staging/node_backend/
