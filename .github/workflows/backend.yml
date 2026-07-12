@@ -51,6 +51,9 @@ jobs:
           if [ -d ".platform" ]; then
             cp -r .platform /tmp/eb-staging/
           fi
+          if [ -d "nginx" ]; then
+            cp -r nginx /tmp/eb-staging/
+          fi
 
           # Copy node_backend excluding node_modules and .env
           rsync -av --exclude='node_modules' --exclude='.env' \
