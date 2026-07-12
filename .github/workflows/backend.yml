@@ -10,7 +10,7 @@ on:
       - '.ebextensions/**'
       - '.platform/**'
       - '.github/workflows/backend.yml'
-#2
+#3
 env:
   AWS_REGION: us-east-1
   S3_BUCKET: ${{ secrets.EB_S3_BUCKET }}
