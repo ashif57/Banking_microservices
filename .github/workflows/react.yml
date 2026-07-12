@@ -10,7 +10,7 @@ on:
 env:
   AWS_REGION: us-east-1
   S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET }}
-  # CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
 
 jobs:
   deploy:
@@ -63,14 +63,14 @@ jobs:
             --exclude "index.html"
 
 
-      # # ── Invalidate CloudFront cache ────────────────────────
-      # - name: Invalidate CloudFront cache
-      #   run: |
-      #     INVALIDATION_ID=$(aws cloudfront create-invalidation \
-      #       --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} \
-      #       --paths "/*" \
-      #       --query 'Invalidation.Id' \
-      #       --output text)
+      # ── Invalidate CloudFront cache ────────────────────────
+      - name: Invalidate CloudFront cache
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id ${{ env.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
 
       #     echo "Invalidation ID: ${INVALIDATION_ID}"
 

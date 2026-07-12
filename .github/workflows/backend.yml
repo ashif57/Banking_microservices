@@ -12,8 +12,8 @@ on:
 env:
   AWS_REGION: us-east-1
   S3_BUCKET: ${{ secrets.EB_S3_BUCKET }}
-  # EB_APP_NAME: ${{ secrets.EB_APP_NAME }}
-  # EB_ENV_NAME: ${{ secrets.EB_ENV_NAME }}
+  EB_APP_NAME: ${{ secrets.EB_APP_NAME }}
+  EB_ENV_NAME: ${{ secrets.EB_ENV_NAME }}
 
 jobs:
   deploy:
@@ -75,23 +75,23 @@ jobs:
           echo "VERSION_LABEL=${VERSION_LABEL}" >> $GITHUB_OUTPUT
           echo "S3_KEY=${S3_KEY}" >> $GITHUB_OUTPUT
 
-      # # ── Create new EB application version ─────────────────
-      # - name: Create Elastic Beanstalk application version
-      #   run: |
-      #     aws elasticbeanstalk create-application-version \
-      #       --application-name ${{ env.EB_APP_NAME }} \
-      #       --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
-      #       --source-bundle S3Bucket=${{ env.S3_BUCKET }},S3Key=${{ steps.upload.outputs.S3_KEY }} \
-      #       --region ${{ env.AWS_REGION }}
+      # ── Create new EB application version ─────────────────
+      - name: Create Elastic Beanstalk application version
+        run: |
+          aws elasticbeanstalk create-application-version \
+            --application-name ${{ env.EB_APP_NAME }} \
+            --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
+            --source-bundle S3Bucket=${{ env.S3_BUCKET }},S3Key=${{ steps.upload.outputs.S3_KEY }} \
+            --region ${{ env.AWS_REGION }}
 
-      # # ── Deploy to EB environment ───────────────────────────
-      # - name: Deploy to Elastic Beanstalk
-      #   run: |
-      #     aws elasticbeanstalk update-environment \
-      #       --application-name ${{ env.EB_APP_NAME }} \
-      #       --environment-name ${{ env.EB_ENV_NAME }} \
-      #       --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
-      #       --region ${{ env.AWS_REGION }}
+      # ── Deploy to EB environment ───────────────────────────
+      - name: Deploy to Elastic Beanstalk
+        run: |
+          aws elasticbeanstalk update-environment \
+            --application-name ${{ env.EB_APP_NAME }} \
+            --environment-name ${{ env.EB_ENV_NAME }} \
+            --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
+            --region ${{ env.AWS_REGION }}
 
       # # ── Wait for deployment to complete ───────────────────
       # - name: Wait for environment to be ready
