@@ -51,15 +51,16 @@ jobs:
       # ── Sync dist/ to S3 ──────────────────────────────────
       - name: Deploy to S3
         run: |
-          aws --version
-          echo "AWS_REGION=${{ env.AWS_REGION }}"
-          echo "S3_BUCKET=${{ env.S3_BUCKET }}"
-          ls -la frontend
-          ls -la frontend/dist
-          # Upload hashed assets (js/css/images) with long-lived cache
-          aws s3 sync frontend/dist/assets s3://${{ env.S3_BUCKET }} --delete --cache-control "public, max-age=31536000, immutable"
-          # Upload index.html separately with no-cache so users always get latest
-          aws s3 cp frontend/dist/assets/index.html s3://${{ env.S3_BUCKET }}/index.html --cache-control "no-cache, no-store, must-revalidate"
+          # Upload index.html with no-cache (always fetch fresh)
+          aws s3 cp frontend/dist/index.html \
+            s3://${{ env.S3_BUCKET }}/index.html \
+            --cache-control "no-cache,no-store,must-revalidate" \
+            --content-type "text/html"
+
+          # Sync everything else (hashed assets) with long-lived cache, delete stale files
+          aws s3 sync frontend/dist/ s3://${{ env.S3_BUCKET }}/ \
+            --delete \
+            --exclude "index.html"
 
 
       # # ── Invalidate CloudFront cache ────────────────────────
