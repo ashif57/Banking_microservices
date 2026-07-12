@@ -7,6 +7,8 @@ on:
       - 'node_backend/**'
       - 'python_backend/**'
       - 'docker-compose.yml'
+      - '.ebextensions/**'
+      - '.platform/**'
       - '.github/workflows/backend.yml'
 
 env:
