@@ -2,7 +2,7 @@ name: Frontend CI/CD
 
 on:
   push:
-    branches: ["beanstalk"]
+    branches: ["beanstack"]
     paths:
       - 'frontend/**'
       - '.github/workflows/react.yml'
