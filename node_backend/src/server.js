@@ -30,11 +30,13 @@ app.get('/health', async (req, res) => {
   let cacheStatus = 'ok';
 
   try { await sequelize.authenticate(); } catch { dbStatus = 'error'; }
-  try { await redis.ping(); }             catch { cacheStatus = 'error'; }
+  try { await redis.ping(); }             catch { cacheStatus = 'unavailable'; }
 
-  const ok = dbStatus === 'ok' && cacheStatus === 'ok';
+  // Only DB is required for the service to be healthy
+  // Redis is optional — degraded but still serving traffic
+  const ok = dbStatus === 'ok';
   res.status(ok ? 200 : 503).json({
-    status:    ok ? 'ok' : 'degraded',
+    status:    ok ? (cacheStatus === 'ok' ? 'ok' : 'degraded') : 'error',
     service:   'account-service',
     db:        dbStatus,
     cache:     cacheStatus,
