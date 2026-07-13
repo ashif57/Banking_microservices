@@ -16,7 +16,7 @@
             "AWS/EC2",
             "CPUUtilization",
             "AutoScalingGroupName",
-            "YOUR_ASG_NAME"
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
           ]
         ]
       }
@@ -36,7 +36,7 @@
             "CWAgent",
             "mem_used_percent",
             "AutoScalingGroupName",
-            "YOUR_ASG_NAME"
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
           ]
         ]
       }
@@ -56,7 +56,7 @@
             "CWAgent",
             "disk_used_percent",
             "AutoScalingGroupName",
-            "YOUR_ASG_NAME",
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k",
             "path",
             "/",
             "fstype",
@@ -80,7 +80,7 @@
             "AWS/EC2",
             "NetworkIn",
             "AutoScalingGroupName",
-            "YOUR_ASG_NAME"
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
           ],
           [
             ".",
@@ -106,7 +106,7 @@
             "AWS/ApplicationELB",
             "RequestCount",
             "LoadBalancer",
-            "YOUR_LOAD_BALANCER"
+            "awseb--AWSEB-PABO0Fc1Nu26"
           ]
         ]
       }
@@ -126,7 +126,7 @@
             "AWS/ApplicationELB",
             "TargetResponseTime",
             "LoadBalancer",
-            "YOUR_LOAD_BALANCER"
+            "awseb--AWSEB-PABO0Fc1Nu26"
           ]
         ]
       }
@@ -146,9 +146,9 @@
             "AWS/ApplicationELB",
             "HealthyHostCount",
             "TargetGroup",
-            "YOUR_TARGET_GROUP",
+            "awseb-AWSEB-BCCSAPAORXQF",
             "LoadBalancer",
-            "YOUR_LOAD_BALANCER"
+            "awseb--AWSEB-PABO0Fc1Nu26"
           ]
         ]
       }
@@ -168,7 +168,7 @@
             "AWS/ApplicationELB",
             "HTTPCode_Target_4XX_Count",
             "LoadBalancer",
-            "YOUR_LOAD_BALANCER"
+            "awseb--AWSEB-PABO0Fc1Nu26"
           ],
           [
             ".",
