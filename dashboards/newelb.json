@@ -21,52 +21,50 @@
         ]
       }
     },
+   {
+  "type": "metric",
+  "x": 12,
+  "y": 0,
+  "width": 12,
+  "height": 6,
+  "properties": {
+    "title": "Memory %",
+    "view": "timeSeries",
+    "region": "us-east-1",
+    "stat": "Average",
+    "metrics": [
+      [
+        {
+          "expression": "SEARCH('{CWAgent,AutoScalingGroupName} MetricName=\"mem_used_percent\" AutoScalingGroupName=\"awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k\"', 'Average', 60)",
+          "label": "Memory %",
+          "id": "e1"
+        }
+      ]
+    ]
+  }
+},
     {
-      "type": "metric",
-      "x": 12,
-      "y": 0,
-      "width": 12,
-      "height": 6,
-      "properties": {
-        "title": "Memory %",
-        "view": "timeSeries",
-        "region": "us-east-1",
-        "stat": "Average",
-        "metrics": [
-          [
-            "CWAgent",
-            "mem_used_percent",
-            "AutoScalingGroupName",
-            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
-          ]
-        ]
-      }
-    },
-    {
-      "type": "metric",
-      "x": 0,
-      "y": 6,
-      "width": 12,
-      "height": 6,
-      "properties": {
-        "title": "Disk %",
-        "view": "timeSeries",
-        "region": "us-east-1",
-        "stat": "Average",
-        "metrics": [
-          [
-            "CWAgent",
-            "used_percent",
-            "AutoScalingGroupName",
-            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k",
-            "path",
-            "/",
-            "fstype",
-            "xfs"
-          ]
-        ]
-      }
-    },
+  "type": "metric",
+  "x": 0,
+  "y": 6,
+  "width": 12,
+  "height": 6,
+  "properties": {
+    "title": "Disk %",
+    "view": "timeSeries",
+    "region": "us-east-1",
+    "stat": "Average",
+    "metrics": [
+      [
+        {
+          "expression": "SEARCH('{CWAgent,AutoScalingGroupName,path,fstype} MetricName=\"disk_used_percent\" AutoScalingGroupName=\"awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k\" path=\"/\" fstype=\"xfs\"', 'Average', 60)",
+          "label": "Disk %",
+          "id": "e1"
+        }
+      ]
+    ]
+  }
+},
     {
       "type": "metric",
       "x": 12,
