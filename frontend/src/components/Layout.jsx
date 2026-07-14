@@ -16,7 +16,7 @@ export default function Layout() {
     <div className="layout">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="brand-icon">🏦</span>
+          <span className="brand-icon">🏦🧐</span>
           <span>NexBank</span>
         </div>
         <nav className="sidebar-nav">

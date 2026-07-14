@@ -1,0 +1,119 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches: ["beanstack"]
+    paths:
+      - 'node_backend/**'
+      - 'python_backend/**'
+      - 'docker-compose.yml'
+      - '.ebextensions/**'
+      - '.platform/**'
+      - '.github/workflows/backend.yml'
+#31
+env:
+  AWS_REGION: us-east-1
+  S3_BUCKET: ${{ secrets.EB_S3_BUCKET }}
+  EB_APP_NAME: ${{ secrets.EB_APP_NAME }}
+  EB_ENV_NAME: ${{ secrets.EB_ENV_NAME }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # ── Package the deployment bundle ──────────────────────
+      - name: Create deployment bundle
+        run: |
+          # Stage files into a temp dir (exclude node_modules, __pycache__, .env)
+          mkdir -p /tmp/eb-staging
+
+          cp docker-compose.yml /tmp/eb-staging/
+
+          # Copy .ebextensions if present
+          if [ -d ".ebextensions" ]; then
+            cp -r .ebextensions /tmp/eb-staging/
+          fi
+
+          # Copy .platform if present (nginx config for EB)
+          if [ -d ".platform" ]; then
+            cp -r .platform /tmp/eb-staging/
+          fi
+          if [ -d "nginx" ]; then
+            cp -r nginx /tmp/eb-staging/
+          fi
+
+          # Copy node_backend excluding node_modules and .env
+          rsync -av --exclude='node_modules' --exclude='.env' \
+            node_backend/ /tmp/eb-staging/node_backend/
+
+          # Copy python_backend excluding __pycache__ and .env
+          rsync -av --exclude='__pycache__' --exclude='*.pyc' --exclude='.env' \
+            python_backend/ /tmp/eb-staging/python_backend/
+
+          # Zip everything
+          cd /tmp/eb-staging
+          zip -r /tmp/banking-backend.zip .
+          echo "Bundle size: $(du -sh /tmp/banking-backend.zip | cut -f1)"
+
+      # ── Upload bundle to S3 ────────────────────────────────
+      - name: Upload bundle to S3
+        id: upload
+        run: |
+          VERSION_LABEL="banking-backend-${{ github.sha }}"
+          S3_KEY="deployments/${VERSION_LABEL}.zip"
+
+          aws s3 cp /tmp/banking-backend.zip s3://${{ env.S3_BUCKET }}/${S3_KEY}
+
+          echo "VERSION_LABEL=${VERSION_LABEL}" >> $GITHUB_OUTPUT
+          echo "S3_KEY=${S3_KEY}" >> $GITHUB_OUTPUT
+
+      # ── Create new EB application version ─────────────────
+      - name: Create Elastic Beanstalk application version
+        run: |
+          aws elasticbeanstalk create-application-version \
+            --application-name ${{ env.EB_APP_NAME }} \
+            --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
+            --source-bundle S3Bucket=${{ env.S3_BUCKET }},S3Key=${{ steps.upload.outputs.S3_KEY }} \
+            --region ${{ env.AWS_REGION }}
+
+      # ── Deploy to EB environment ───────────────────────────
+      - name: Deploy to Elastic Beanstalk
+        run: |
+          aws elasticbeanstalk update-environment \
+            --application-name ${{ env.EB_APP_NAME }} \
+            --environment-name ${{ env.EB_ENV_NAME }} \
+            --version-label ${{ steps.upload.outputs.VERSION_LABEL }} \
+            --region ${{ env.AWS_REGION }}
+      #new triiger 2 final
+      # # ── Wait for deployment to complete ───────────────────
+      # - name: Wait for environment to be ready
+      #   run: |
+      #     echo "Waiting for EB environment to become Ready..."
+      #     aws elasticbeanstalk wait environment-updated \
+      #       --application-name ${{ env.EB_APP_NAME }} \
+      #       --environment-names ${{ env.EB_ENV_NAME }} \
+      #       --region ${{ env.AWS_REGION }}
+
+      # # ── Print environment health ───────────────────────────
+      # - name: Print environment health
+      #   if: always()
+      #   run: |
+      #     aws elasticbeanstalk describe-environments \
+      #       --application-name ${{ env.EB_APP_NAME }} \
+      #       --environment-names ${{ env.EB_ENV_NAME }} \
+      #       --region ${{ env.AWS_REGION }} \
+      #       --query 'Environments[0].{Status:Status,Health:Health,URL:CNAME}' \
+      #       --output table

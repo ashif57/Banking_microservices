@@ -1,0 +1,183 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EC2 CPU",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "AutoScalingGroupName",
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Memory %",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "CWAgent",
+            "mem_used_percent",
+            "AutoScalingGroupName",
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Disk %",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "CWAgent",
+            "disk_used_percent",
+            "AutoScalingGroupName",
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k",
+            "path",
+            "/",
+            "fstype",
+            "xfs"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Network",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "NetworkIn",
+            "AutoScalingGroupName",
+            "awseb-e-f9mzqgune3-stack-AWSEBAutoScalingGroup-9gWmXH0XFI0k"
+          ],
+          [
+            ".",
+            "NetworkOut",
+            ".",
+            "."
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB Requests",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "awseb--AWSEB-PABO0Fc1Nu26"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Target Response Time",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "awseb--AWSEB-PABO0Fc1Nu26"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Healthy Hosts",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HealthyHostCount",
+            "TargetGroup",
+            "awseb-AWSEB-BCCSAPAORXQF",
+            "LoadBalancer",
+            "awseb--AWSEB-PABO0Fc1Nu26"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "HTTP Errors",
+        "view": "timeSeries",
+        "region": "ap-southeast-2",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_4XX_Count",
+            "LoadBalancer",
+            "awseb--AWSEB-PABO0Fc1Nu26"
+          ],
+          [
+            ".",
+            "HTTPCode_Target_5XX_Count",
+            ".",
+            "."
+          ]
+        ]
+      }
+    }
+  ]
+}

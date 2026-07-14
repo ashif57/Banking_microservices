@@ -11,7 +11,7 @@ router = APIRouter()
 bearer_scheme = HTTPBearer()
 
 
-@router.get("/")
+@router.get("")
 async def list_transactions(
     account_id: str = Query(None, description="Filter by account ID"),
     limit: int = Query(20, ge=1, le=100),
@@ -29,7 +29,7 @@ async def list_transactions(
     return {"transactions": transactions}
 
 
-@router.post("/", status_code=201)
+@router.post("", status_code=201)
 async def create_transaction(
     body: TransactionCreate,
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
