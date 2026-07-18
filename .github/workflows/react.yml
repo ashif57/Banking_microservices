@@ -6,7 +6,7 @@ on:
     paths:
       - 'frontend/**'
       - '.github/workflows/react.yml'
-
+#k8 test
 env:
   AWS_REGION: us-east-1
   S3_BUCKET: ${{ secrets.FRONTEND_S3_BUCKET }}
