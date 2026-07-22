@@ -4,7 +4,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
-#k8 check v2
+#k8 check v3
 # ---- Production stage ----
 FROM node:20-alpine AS production
 

@@ -89,6 +89,6 @@ jobs:
           cd gitops-repo
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add helm/nodebackend/values.yaml helm/pythonbackend/values.yaml
+          git add helm/nodebackend/values.yml helm/pythonbackend/values.yml
           git commit -m "chore: update image tags to ${{ needs.build-and-push.outputs.sha_short }}" || echo "No changes to commit"
           git push

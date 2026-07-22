@@ -5,7 +5,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r requirements.txt
-#k8check v2
+#k8check v3
 # ---- Production stage ----
 FROM python:3.12-slim AS production
 
