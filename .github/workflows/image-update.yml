@@ -76,13 +76,13 @@ jobs:
         if: needs.build-and-push.outputs.node_changed == 'true'
         run: |
           cd gitops-repo
-          yq -i '.image.tag = "${{ needs.build-and-push.outputs.sha_short }}"' helm/nodebackend/values.yaml
+          yq -i '.image.tag = "${{ needs.build-and-push.outputs.sha_short }}"' helm/nodebackend/values.yml
 
       - name: Update Python values.yaml
         if: needs.build-and-push.outputs.python_changed == 'true'
         run: |
           cd gitops-repo
-          yq -i '.image.tag = "${{ needs.build-and-push.outputs.sha_short }}"' helm/pythonbackend/values.yaml
+          yq -i '.image.tag = "${{ needs.build-and-push.outputs.sha_short }}"' helm/pythonbackend/values.yml
 
       - name: Commit and push changes
         run: |
