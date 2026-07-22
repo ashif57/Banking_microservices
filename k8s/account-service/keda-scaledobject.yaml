@@ -27,11 +27,11 @@ spec:
       authenticationRef:
         name: redis-trigger-auth
 
-    # Also scale on CPU (combined with Redis metric for hybrid scaling)
-    - type: cpu
-      metricType: Utilization
-      metadata:
-        value: "70"
+    # # Also scale on CPU (combined with Redis metric for hybrid scaling)
+    # - type: cpu
+    #   metricType: Utilization
+    #   metadata:
+    #     value: "70"
 ---
 # TriggerAuthentication — references the Redis password secret
 apiVersion: keda.sh/v1alpha1

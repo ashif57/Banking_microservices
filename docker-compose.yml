@@ -68,7 +68,7 @@ services:
     restart: unless-stopped
     environment:
       PORT:         3001
-      DATABASE_URL: postgresql://banking_user:banking_pass@sample-bank.curkwwfub4t6.us-east-1.rds.amazonaws.com:5432/banking_accounts
+      DATABASE_URL: postgresql://banking_user:banking_pass@bank-rds.c7cu26cw05v4.ap-southeast-2.rds.amazonaws.com:5432/banking_accounts
       DB_SSL:       "true"
       REDIS_HOST:   redis
       REDIS_PORT:   "6379"
@@ -96,7 +96,7 @@ services:
     restart: unless-stopped
     environment:
       PORT:         8000
-      DATABASE_URL: postgresql+asyncpg://banking_user:banking_pass@sample-bank.curkwwfub4t6.us-east-1.rds.amazonaws.com:5432/banking_transactions
+      DATABASE_URL: postgresql+asyncpg://banking_user:banking_pass@bank-rds.c7cu26cw05v4.ap-southeast-2.rds.amazonaws.com:5432/banking_transactions
       DB_ECHO:      "false"
       # REDIS_URL:    redis://redis:6379/0
       REDIS_PASSWORD: ""

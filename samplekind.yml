@@ -1,0 +1,387 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: banking-config
+data:
+  NODE_PORT: "3001"
+  PYTHON_PORT: "8000"
+  DB_SSL: "true"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ""
+  JWT_EXPIRES_IN: "7d"
+  JWT_ALGORITHM: "HS256"
+  CORS_ORIGIN_NODE: "https://d3d6i43dns0dtb.cloudfront.net/"
+  CORS_ORIGIN_PYTHON: '["https://d3d6i43dns0dtb.cloudfront.net/"]'
+  NODE_ENV: "production"
+  DB_ECHO: "false"
+  ACCOUNT_SERVICE_URL: "http://account-service:3001"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: banking-secrets
+type: Opaque
+stringData:
+  NODE_DATABASE_URL: "postgresql://banking_user:banking_pass@postgres:5432/banking_accounts"
+  PYTHON_DATABASE_URL: "postgresql+asyncpg://banking_user:banking_pass@postgres:5432/banking_transactions"
+  JWT_SECRET: "nexbank_jwt_secret_change_me_in_prod_2024"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  labels:
+    app: redis
+spec:
+  ports:
+    - port: 6379
+      targetPort: 6379
+  selector:
+    app: redis
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+spec:
+  serviceName: "redis"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7.2-alpine
+        command:
+          - redis-server
+          - "--appendonly"
+          - "yes"
+          - "--appendfsync"
+          - "everysec"
+          - "--maxmemory"
+          - "256mb"
+          - "--maxmemory-policy"
+          - "allkeys-lru"
+        ports:
+        - containerPort: 6379
+          name: redis
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: redis-data
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: account-service
+  labels:
+    app: account-service
+spec:
+  ports:
+    - port: 3001
+      targetPort: 3001
+  selector:
+    app: account-service
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: account-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: account-service
+  template:
+    metadata:
+      labels:
+        app: account-service
+    spec:
+      containers:
+      - name: account-service
+        image: ashif579/bank_nodebackend:latest
+        ports:
+        - containerPort: 3001
+        env:
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: NODE_PORT
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: banking-secrets
+              key: NODE_DATABASE_URL
+        - name: DB_SSL
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: DB_SSL
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: REDIS_PORT
+        - name: REDIS_PASSWORD
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: REDIS_PASSWORD
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: banking-secrets
+              key: JWT_SECRET
+        - name: JWT_EXPIRES_IN
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: JWT_EXPIRES_IN
+        - name: CORS_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: CORS_ORIGIN_NODE
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: NODE_ENV
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transaction-service
+  labels:
+    app: transaction-service
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+  selector:
+    app: transaction-service
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: transaction-service
+  template:
+    metadata:
+      labels:
+        app: transaction-service
+    spec:
+      containers:
+      - name: transaction-service
+        image: ashif579/bank_pythonbackend:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: PYTHON_PORT
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: banking-secrets
+              key: PYTHON_DATABASE_URL
+        - name: DB_ECHO
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: DB_ECHO
+        - name: REDIS_PASSWORD
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: REDIS_PASSWORD
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: banking-secrets
+              key: JWT_SECRET
+        - name: JWT_ALGORITHM
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: JWT_ALGORITHM
+        - name: ACCOUNT_SERVICE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: ACCOUNT_SERVICE_URL
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: banking-config
+              key: CORS_ORIGIN_PYTHON
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: banking-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /api/auth
+        pathType: Prefix
+        backend:
+          service:
+            name: account-service
+            port:
+              number: 3001
+      - path: /api/accounts
+        pathType: Prefix
+        backend:
+          service:
+            name: account-service
+            port:
+              number: 3001
+      - path: /api/admin
+        pathType: Prefix
+        backend:
+          service:
+            name: account-service
+            port:
+              number: 3001
+      - path: /api/transactions
+        pathType: Prefix
+        backend:
+          service:
+            name: transaction-service
+            port:
+              number: 8000
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app: postgres
+spec:
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: postgres
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-script
+data:
+  init.sql: |
+    CREATE DATABASE banking_transactions;
+    GRANT ALL PRIVILEGES ON DATABASE banking_transactions TO banking_user;
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+        env:
+        - name: POSTGRES_USER
+          value: "banking_user"
+        - name: POSTGRES_PASSWORD
+          value: "banking_pass"
+        - name: POSTGRES_DB
+          value: "banking_accounts"
+        ports:
+        - containerPort: 5432
+          name: postgres
+        volumeMounts:
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d/init.sql
+          subPath: init.sql
+      volumes:
+      - name: init-script
+        configMap:
+          name: postgres-init-script
+
+---
+# KEDA ScaledObject — scales account-service based on Redis queue length
+# Prerequisite: KEDA operator must be installed in the cluster
+#   kubectl apply --server-side -f https://github.com/kedacore/keda/releases/download/v2.14.0/keda-2.14.0.yaml
+#
+# This object REPLACES the HPA above when KEDA is active.
+# KEDA creates and manages its own HPA under the hood.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: account-service-scaledobject
+spec:
+  scaleTargetRef:
+    name: account-service
+  pollingInterval:  15    # check every 15 seconds
+  cooldownPeriod:   120   # wait 2 min after last scale event before scaling down
+  minReplicaCount:  2
+  maxReplicaCount:  10
+  triggers:
+    # Scale on Redis list length (e.g. a request queue or job queue)
+    - type: redis
+      metadata:
+        # KEDA runs in its own namespace, so it needs the Fully Qualified Domain Name
+        # If you are applying this to 'sample1' namespace, change 'default' to 'sample1' below:
+        address: redis.sample1.svc.cluster.local:6379
+        listName: account-service:queue
+        listLength: "10"   # target: 1 pod per 10 items in queue
+        databaseIndex: "0"
+
+    # # Also scale on CPU (combined with Redis metric for hybrid scaling)
+    # - type: cpu
+    #   metricType: Utilization
+    #   metadata:
+    #     value: "70"
